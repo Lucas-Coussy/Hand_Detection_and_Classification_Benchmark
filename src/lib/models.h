@@ -1,6 +1,7 @@
 #pragma once
 #include "get_data.h"
 #include <dlib/svm_threaded.h>
+#include "hand_sign_classification.h"  
 #include <functional>
 #include <memory>
 #include <string>
@@ -52,3 +53,20 @@ std::vector<Sample> normalize(const std::vector<Sample>& raw);
 // k-fold cross validation, returns accuracy in [0,1]. Same seed => same folds.
 double crossValidate(const Factory& make, const std::vector<Sample>& X,
                      const std::vector<std::string>& y, int folds, unsigned seed = 42);
+
+
+class NormBased : public Model {
+public:
+    explicit NormBased(float threshold = 1e9f);
+    void fit(const std::vector<Sample>& X, const std::vector<std::string>& y) override;
+    std::string predict(const Sample& x) const override;
+
+private:
+    static Hand_metric toMetric(const Sample& s);
+
+    float thr_;
+    std::vector<std::string> y_;
+    // mutable because similarity() is non-const and takes non-const refs
+    mutable std::vector<Hand_metric> refs_;
+    mutable hand_sign_classification hsc_;
+};
