@@ -48,6 +48,35 @@ string SVM::predict(const Sample& x) const {
     return df_(x);
 }
 
+// ---- NormBased -------------------------------------------------------------
+NormBased::NormBased(float threshold) : thr_(threshold) {}
+
+// Normalized sample (15 values) -> Hand_metric (16 values, last = 1 so the division is a no-op)
+Hand_metric NormBased::toMetric(const Sample& s) {
+    Hand_metric m;
+    for (int i = 0; i < 15; i++) m.distance[i] = (float)s(i);
+    m.distance[15] = 1.0f;
+    return m;
+}
+
+void NormBased::fit(const vector<Sample>& X, const vector<string>& y) {
+    refs_.clear();
+    refs_.reserve(X.size());
+    for (const auto& s : X) refs_.push_back(toMetric(s));
+    y_ = y;
+}
+
+string NormBased::predict(const Sample& x) const {
+    Hand_metric cur = toMetric(x);
+    float best = numeric_limits<float>::max();
+    size_t best_i = 0;
+    for (size_t i = 0; i < refs_.size(); i++) {
+        float s = hsc_.similarity(cur, refs_[i], thr_);
+        if (s < best) { best = s; best_i = i; }
+    }
+    return (best < thr_) ? y_[best_i] : "unknown";
+}
+
 // ---- helpers ---------------------------------------------------------------
 vector<Sample> normalize(const vector<Sample>& raw) {
     vector<Sample> out;
@@ -96,33 +125,4 @@ double crossValidate(const Factory& make, const vector<Sample>& X,
     }
     cout << fixed << setprecision(4) << time / folds << endl;
     return (double)correct / X.size();
-}
-
-// ---- NormBased -------------------------------------------------------------
-NormBased::NormBased(float threshold) : thr_(threshold) {}
-
-// Normalized sample (15 values) -> Hand_metric (16 values, last = 1 so the division is a no-op)
-Hand_metric NormBased::toMetric(const Sample& s) {
-    Hand_metric m;
-    for (int i = 0; i < 15; i++) m.distance[i] = (float)s(i);
-    m.distance[15] = 1.0f;
-    return m;
-}
-
-void NormBased::fit(const vector<Sample>& X, const vector<string>& y) {
-    refs_.clear();
-    refs_.reserve(X.size());
-    for (const auto& s : X) refs_.push_back(toMetric(s));
-    y_ = y;
-}
-
-string NormBased::predict(const Sample& x) const {
-    Hand_metric cur = toMetric(x);
-    float best = numeric_limits<float>::max();
-    size_t best_i = 0;
-    for (size_t i = 0; i < refs_.size(); i++) {
-        float s = hsc_.similarity(cur, refs_[i], thr_);
-        if (s < best) { best = s; best_i = i; }
-    }
-    return (best < thr_) ? y_[best_i] : "unknown";
 }
