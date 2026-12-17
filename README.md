@@ -1,4 +1,4 @@
-# Hand_Keypoint_Classification_Benchmark
+# Hand_Detection_and_Classification_Benchmark
 
 This project offer a benchmark for different approach in c++ for hand sign classification.
 
@@ -6,7 +6,7 @@ Our framework is hand-based control for video games, so the pipeline (keypoint d
 
 We compare SVM, K-NN and Norm based approach (which would be equivalent to a 1-NN with a threshold) but prove to be faster than dlib 1-NN.
 
-This project complements [Hand_Keypoint_Classification](https://github.com/Lucas-Coussy/Hand_Detection_and_Classification). Its goal is to justify the classification approach chosen there.
+This project complements [Hand_Detection_and_Classification](https://github.com/Lucas-Coussy/Hand_Detection_and_Classification). Its goal is to justify the classification approach chosen there.
 
 
 # Data
